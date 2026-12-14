@@ -6,10 +6,10 @@
   <title>About — Jared Ku</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
 </head>
-<body>
+<body class="wide-page">
 
 <nav>
   <div class="nav-inner">
@@ -50,21 +50,21 @@
       />
     </div>
   </div>
-  <p>
+  <p class="about-gallery-label">
         Some cool photos
       </p>
   <!-- GALLERY — full width below the about grid -->
   <div class="resume-section fade-up">
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:8px;">
-      <img src="../images/about/hike.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/hockey.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/fsae.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/bow.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/deebo.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/pizza.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/uconn.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/bow2.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-      <img src="../images/about/fire.jpg" alt="" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+    <div class="about-gallery">
+      <img src="../images/about/hike.jpg" alt="" />
+      <img src="../images/about/hockey.jpg" alt="" />
+      <img src="../images/about/fsae.jpg" alt="" />
+      <img src="../images/about/bow.jpg" alt="" />
+      <img src="../images/about/deebo.jpg" alt="" />
+      <img src="../images/about/pizza.jpg" alt="" />
+      <img src="../images/about/uconn.jpg" alt="" />
+      <img src="../images/about/bow2.jpg" alt="" />
+      <img src="../images/about/fire.jpg" alt="" />
     </div>
   </div>
   
@@ -74,6 +74,7 @@
   <p>© 2026 Jared Ku · Mechanical Engineering Student, University of Connecticut</p>
 </footer>
 
+<script src="../terminal.js"></script>
 <script>
   const obs = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });

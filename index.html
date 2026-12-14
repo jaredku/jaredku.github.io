@@ -6,26 +6,13 @@
   <title>Jared Ku — Mechanical Engineering</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/jpeg" href="images/about/deebo.jpg">
   <style>
-  .hero {
-    background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
-                url('images/Image_edited.jpg') center 20%/125% no-repeat;
-    border-radius: 0px;
-    padding: 80px 48px;
-  }
-
-  .hero h1,
-  .hero .hero-greeting,
-  .hero .hero-title,
-  .hero .hero-school {
-    color: #ffffff;
-  }
-
-  .hero .hero-school {
-    color: rgba(255,255,255,0.75);
+  .hero-bg-ref {
+    background-image: url('images/Image_edited.jpg');
+    display: none;
   }
 </style>
 </head>
@@ -48,21 +35,25 @@
 
   <!-- HERO -->
   <div class="hero">
-    <div>
-      <div class="hero-greeting">Hello, I'm</div>
-      <h1>Jared Ku</h1>
-      <div class="hero-title">Mechanical Engineering Student</div>
-      <div class="hero-school">University of Connecticut · Storrs, CT</div>
-      <div class="hero-actions">
-        <a href="projects/index.html" class="btn btn-primary">View Projects</a>
-        <a href="about/index.html" class="btn btn-outline">About Me</a>
+    <div class="hero-bg-ref" aria-hidden="true"></div>
+<pre class="ascii-wave-canvas" data-cols="86" data-rows="20" aria-hidden="true"></pre>
+    <div class="hero-intro-row">
+      <div class="hero-intro-text">
+        <div class="hero-greeting">Hello, I'm</div>
+        <h1>Jared Ku</h1>
+        <div class="hero-title">Mechanical Engineering Student</div>
+        <div class="hero-school">University of Connecticut · Storrs, CT</div>
+        <div class="hero-actions">
+          <a href="projects/index.html" class="btn btn-primary">View Projects</a>
+          <a href="about/index.html" class="btn btn-outline">About Me</a>
+        </div>
       </div>
+      <img
+        src="https://static.wixstatic.com/media/7ddc47_9eff4ed1a9624fec92a339e24051bcc8~mv2.jpg/v1/crop/x_0,y_256,w_1536,h_1536/fill/w_262,h_262,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/portrait.jpg"
+        alt="Jared Ku"
+        class="hero-photo"
+      />
     </div>
-    <img
-      src="https://static.wixstatic.com/media/7ddc47_9eff4ed1a9624fec92a339e24051bcc8~mv2.jpg/v1/crop/x_0,y_256,w_1536,h_1536/fill/w_262,h_262,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/portrait.jpg"
-      alt="Jared Ku"
-      class="hero-photo"
-    />
   </div>
 
   <!-- ABOUT -->
@@ -90,27 +81,27 @@
 
     <div class="entry">
       <div class="entry-date">2024 – 2028</div>
-      <div>
-        <div style="display:flex; gap:16px; align-items:flex-start;">
-        <img src="/images/logos/uconnlogo.png" alt="UConn" style="width:50px; height:50px; object-fit:contain; margin-top:4px; flex-shrink:0;" />
-        <h3>University of Connecticut</h3>
-        <div class="entry-sub">B.S. Mechanical Engineering · Storrs, CT </div>
-        <p>GPA: 3.87 / 4.0 &nbsp;·&nbsp; Dean's List: S25, F25, S26</p>
-      </div>
+      <div class="entry-main">
+        <img src="/images/logos/uconnlogo.png" alt="UConn" class="entry-logo" />
+        <div class="entry-content">
+          <h3>University of Connecticut</h3>
+          <div class="entry-sub">B.S. Mechanical Engineering · Storrs, CT </div>
+          <p>GPA: 3.87 / 4.0 &nbsp;·&nbsp; Dean's List: S25, F25, S26</p>
+        </div>
       </div>
     </div>
 
     <div class="entry">
       <div class="entry-date">2020 – 2024</div>
-      <div>
-        <div style="display:flex; gap:16px; align-items:flex-start;">
-        <img src="/images/logos/newtown.jpg" alt="UConn" style="width:50px; height:50px; object-fit:contain; margin-top:4px; flex-shrink:0;" />
-        <h3>Newtown High School</h3>
-        <div class="entry-sub">Sandy Hook, CT</div>
-        <p>GPA (Weighted): 4.72 &nbsp;·&nbsp; ACT: 35</p>
+      <div class="entry-main">
+        <img src="/images/logos/newtown.jpg" alt="UConn" class="entry-logo" />
+        <div class="entry-content">
+          <h3>Newtown High School</h3>
+          <div class="entry-sub">Sandy Hook, CT</div>
+          <p>GPA (Weighted): 4.72 &nbsp;·&nbsp; ACT: 35</p>
+        </div>
       </div>
     </div>
-  </div>
   </div>
 
   <!-- EXPERIENCE -->
@@ -119,36 +110,36 @@
 
     <div class="entry">
       <div class="entry-date">May 2026 – Aug. 2026</div>
-      <div>
-        <div style="display:flex; gap:16px; align-items:flex-start;">
-        <img src="/images/logos/caci.png" alt="ARKA" style="width:50px; height:50px; object-fit:contain; margin-top:4px; flex-shrink:0;" />
-        <h3>Mechanical Engineering Intern</h3>
-        <div class="entry-sub">CACI International · Danbury, CT</div>
-      </div>
+      <div class="entry-main">
+        <img src="/images/logos/caci.png" alt="ARKA" class="entry-logo" />
+        <div class="entry-content">
+          <h3>Mechanical Engineering Intern</h3>
+          <div class="entry-sub">CACI International · Danbury, CT</div>
         </div>
+      </div>
     </div>
     
     <div class="entry">
       <div class="entry-date">Aug. 2025 – Aug. 2026</div>
-      <div>
-        <div style="display:flex; gap:16px; align-items:flex-start;">
-        <img src="/images/logos/uconnlogo.png" alt="UConn" style="width:50px; height:50px; object-fit:contain; margin-top:4px; flex-shrink:0;" />
-        <h3>Ice Rink Worker</h3>
-        <div class="entry-sub">Toscano Family Ice Forum · Storrs, CT</div>
-      </div>
+      <div class="entry-main">
+        <img src="/images/logos/uconnlogo.png" alt="UConn" class="entry-logo" />
+        <div class="entry-content">
+          <h3>Ice Rink Worker</h3>
+          <div class="entry-sub">Toscano Family Ice Forum · Storrs, CT</div>
         </div>
+      </div>
     </div>
 
     <div class="entry">
       <div class="entry-date">Jun. – Aug. 2025</div>
-      <div>
-        <div style="display:flex; gap:16px; align-items:flex-start;">
-        <img src="/images/logos/deeplogo.png" alt="UConn" style="width:50px; height:50px; object-fit:contain; margin-top:4px; flex-shrink:0;" />
-        <h3>Park Ranger & Maintainer</h3>
-        <div class="entry-sub">CT Department of Energy & Environmental Protection · Derby, CT</div>
+      <div class="entry-main">
+        <img src="/images/logos/deeplogo.png" alt="UConn" class="entry-logo" />
+        <div class="entry-content">
+          <h3>Park Ranger & Maintainer</h3>
+          <div class="entry-sub">CT Department of Energy & Environmental Protection · Derby, CT</div>
+        </div>
       </div>
     </div>
-      </div>
   </div>
 
   <!-- AWARDS -->
@@ -187,36 +178,13 @@
     </div>
   </div>
 
-    <!-- INFO + SKILLS -->
+    <!-- SKILLS -->
   <div class="home-grid">
-
-    <!-- Contact info -->
-    <div class="fade-up">
-      <div class="home-section-title">Contact</div>
-      <div class="info-row">
-        <div class="info-item">
-          <span class="info-icon">✉</span>
-          <a href="mailto:jtk23013@uconn.edu">jtk23013@uconn.edu</a>
-        </div>
-        <div class="info-item">
-          <span class="info-icon">📞</span>
-          <span>(203) 788-3238</span>
-        </div>
-        <div class="info-item">
-          <span class="info-icon">📍</span>
-          <span>Storrs, CT</span>
-        </div>
-        <div class="info-item">
-          <span class="info-icon">🔗</span>
-          <a href="https://linkedin.com/in/jaredku" target="_blank">linkedin.com/in/jaredku</a>
-        </div>
-      </div>
-    </div>
 
 <!-- Skills -->
 <div class="fade-up">
   <div class="home-section-title">Skills</div>
-  <div class="skills-cols" style="grid-template-columns: 1fr 1fr;">
+  <div class="skills-cols">
     <div class="skill-group">
       <h4>CAD & Design</h4>
       <ul class="skill-list">
@@ -246,10 +214,9 @@
         <li>Arduino</li>
       </ul>
     </div>
-      </ul>
-    </div>
   </div>
 </div>
+  </div>
       
   <!-- INTERESTS -->
   <div class="resume-section fade-up">
@@ -267,12 +234,38 @@
     </div>
   </div>
 
+  <!-- Contact info -->
+  <div class="home-grid">
+    <div class="fade-up">
+      <div class="home-section-title">Contact</div>
+      <div class="info-row">
+        <div class="info-item">
+          <span class="info-icon">✉</span>
+          <a href="mailto:jtk23013@uconn.edu">jtk23013@uconn.edu</a>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">📞</span>
+          <span>(203) 788-3238</span>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">📍</span>
+          <span>Storrs, CT</span>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🔗</span>
+          <a href="https://linkedin.com/in/jaredku" target="_blank">linkedin.com/in/jaredku</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <footer>
   <p>© 2026 Jared Ku · Mechanical Engineering Student, University of Connecticut</p>
 </footer>
 
+<script src="terminal.js"></script>
 <script>
   const obs = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
