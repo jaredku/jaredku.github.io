@@ -30,6 +30,7 @@ body {
   font-size: 14.5px;
   line-height: 1.75;
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -288,12 +289,15 @@ a:focus-visible::after {
   color: #8A8A86;
 }
 
-.ascii-wave-canvas {
-  font-size: 12.5px;
-  line-height: 1.18;
-  color: #111111;
-  margin: 8px 0 22px;
-  cursor: pointer;
+.gargantua-canvas {
+  display: block;
+  width: 100vw;
+  height: 480px;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: 6px;
+  margin-bottom: 24px;
+  background: #040404;
 }
 
 /* ── HERO & HEADINGS ── */
