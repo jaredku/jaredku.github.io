@@ -6,56 +6,10 @@
   <title>Drone Building — Jared Ku</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
-  <style>
-    .project-hero { width:100%; height:20px; overflow:hidden; }
-    .project-hero img { width:100%; height:100%; object-fit:cover; display:block; }
-
-    .proj-header { padding:0px 0 36px; border-bottom:1px solid var(--border); margin-bottom:56px; }
-    .back-link { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; margin-bottom:28px; }
-    .back-link:hover { text-decoration:underline; }
-    .proj-header h1 { font-family:var(--serif); font-size:clamp(40px,6vw,64px); line-height:1.05; margin-bottom:16px; }
-    .proj-header .subtitle { font-size:16px; color:var(--muted); max-width:680px; line-height:1.8; margin-bottom:24px; }
-    .proj-meta { display:flex; flex-wrap:wrap; gap:24px; font-size:13px; color:var(--muted); }
-    .proj-meta-item strong { color:var(--dark); font-weight:700; display:block; margin-bottom:2px; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; }
-
-    .tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:56px; }
-    .tag { background:var(--accent-light); color:var(--accent); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:4px 12px; border-radius:20px; }
-
-    .proj-section { margin-bottom:72px; }
-    .proj-section-label { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:10px; font-family:var(--mono); }
-    .proj-section h2 { font-family:var(--serif); font-size:32px; margin-bottom:20px; line-height:1.15; }
-    .proj-section p { color:var(--mid); font-size:15px; line-height:1.9; max-width:720px; margin-bottom:14px; }
-
-    .photo-grid { display:grid; gap:14px; margin-top:24px; }
-    .photo-grid.cols-2 { grid-template-columns:1fr 1fr; }
-    .photo-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
-    .photo-grid.cols-4 { grid-template-columns:1fr 1fr 1fr 1fr; }
-    .photo-grid img { width:100%; border-radius:6px; border:1px solid var(--border); object-fit:cover; display:block; aspect-ratio:1/1; }
-    .photo-grid.wide img { aspect-ratio:4/3; }
-
-    .proj-split { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; margin-top:24px; }
-    .proj-split img { width:100%; border-radius:8px; border:1px solid var(--border); object-fit:cover; display:block; }
-    .proj-split p { max-width:100%; color:var(--mid); font-size:15px; line-height:1.9; margin-bottom:14px; }
-
-    .callout { background:var(--accent-light); border-left:3px solid var(--accent); padding:20px 24px; border-radius:0 6px 6px 0; margin:24px 0; font-size:14px; color:var(--mid); line-height:1.8; max-width:720px; }
-
-    .takeaways { list-style:none; display:flex; flex-direction:column; gap:12px; max-width:720px; margin-top:16px; }
-    .takeaways li { display:flex; gap:12px; font-size:15px; color:var(--mid); line-height:1.7; }
-    .takeaways li::before { content:'▸'; color:var(--accent); font-size:11px; margin-top:5px; flex-shrink:0; }
-    .takeaways li ul { margin-top:8px; margin-left:4px; display:flex; flex-direction:column; gap:6px; list-style:none; }
-    .takeaways li ul li::before { content:'–'; color:var(--muted); }
-
-    .proj-divider { border:none; border-top:1px solid var(--border); margin:0 0 72px; }
-
-    @media (max-width:700px) {
-      .photo-grid.cols-2, .photo-grid.cols-3, .photo-grid.cols-4, .proj-split { grid-template-columns:1fr 1fr; }
-      .project-hero { height:260px; }
-    }
-  </style>
 </head>
-<body>
+<body class="wide-page">
 
 <nav>
   <div class="nav-inner">
@@ -103,7 +57,7 @@
     <div class="proj-section-label">01 — Overview</div>
     <h2>The Project</h2>
     <p>For my senior year capstone, I designed and built a drone from scratch using CAD modeling and 3D printing. The project was an opportunity to apply the design process end-to-end — from initial concept through fabrication, electronics integration, and test flight.</p>
-
+  </div>
 
   <hr class="proj-divider" />
 
@@ -173,7 +127,6 @@
       <img src="https://static.wixstatic.com/media/7ddc47_f46f76c916d04c96b1be240047455134~mv2.png/v1/fill/w_273,h_364,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_5155_HEIC.png" alt="Soldering 2" />
       <img src="https://static.wixstatic.com/media/7ddc47_1ae93b815509442d940fa109141b243d~mv2.png/v1/fill/w_212,h_283,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_5093_HEIC.png" alt="Soldering 3" />
     </div>
-  </div>
     
     <h2>Key Takeaways</h2>
 
@@ -197,5 +150,6 @@
   <p>© 2026 Jared Ku · Mechanical Engineering Student, University of Connecticut · <a href="https://linkedin.com/in/jaredku111" target="_blank" style="color:var(--accent);text-decoration:none;">LinkedIn</a></p>
 </footer>
 
+<script src="../terminal.js"></script>
 </body>
 </html>

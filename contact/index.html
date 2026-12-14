@@ -6,7 +6,7 @@
   <title>Contact — Jared Ku</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
@@ -35,7 +35,7 @@
 
     <!-- Info -->
     <div class="contact-info-block fade-up">
-      <h3>Get in Touch</h3>
+      <h3 class="home-section-title">Get in Touch</h3>
 
       <div class="contact-info-row">
         <span>✉</span>
@@ -63,6 +63,7 @@
   <p>© 2026 Jared Ku · Mechanical Engineering Student, University of Connecticut</p>
 </footer>
 
+<script src="../terminal.js"></script>
 <script>
   const obs = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
