@@ -41,8 +41,7 @@ body {
 /* ── TERMINAL COLUMN FRAME ── */
 nav,
 main.page,
-footer,
-.terminal-status-bar {
+footer {
   width: 100%;
   max-width: var(--col-w);
   margin: 0 auto;
@@ -56,12 +55,20 @@ nav {
   padding: 10px 2ch 0;
 }
 
+nav .ascii-nav-top {
+  margin-top: 0;
+}
+
+nav .ascii-nav-bot {
+  margin-bottom: 0;
+}
+
 main.page {
   padding: 18px 2ch 56px;
 }
 
 footer {
-  padding: 0 2ch 72px;
+  padding: 0 2ch 42px;
   color: #666664;
   font-size: 12.5px;
 }
@@ -357,12 +364,6 @@ a:focus-visible::after {
   margin-bottom: 4px;
 }
 
-.hero-greeting::before {
-  content: '$ whoami -> ';
-  color: #007A33;
-  font-weight: 600;
-}
-
 .hero h1,
 .page-hero h1,
 .proj-header h1 {
@@ -588,12 +589,6 @@ a:focus-visible::after {
   font-size: 13.5px;
   font-weight: 700;
   margin-bottom: 6px;
-}
-
-.skill-group h4::before {
-  content: '$ ls ./';
-  color: #007A33;
-  font-weight: 500;
 }
 
 .skill-list {
@@ -1099,25 +1094,6 @@ img[src="../images/"],
 img[src=""],
 .gallery-item:has(> img[src="../images/"]) {
   display: none;
-}
-
-/* ── PINNED BOTTOM TERMINAL STATUS BAR ── */
-.terminal-status-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 200;
-  padding: 0 2ch 10px;
-  background: #F5F4F0;
-  pointer-events: none;
-}
-
-.terminal-status-line {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: #111111;
-  padding-top: 2px;
 }
 
 .fade-up {

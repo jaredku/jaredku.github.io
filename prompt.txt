@@ -1,0 +1,15 @@
+Keep my exact core black hole and fiery orange-gold accretion disk exactly as they currently look—do NOT change the black hole's shape, colors, or central disk. ONLY fix the surrounding starfield and outer gravitational distortion by removing the unnatural scratch-like streaks and implementing true relativistic gravitational lensing (like the Interstellar Gargantua starfield).
+
+1. DELETE ALL FAKE STREAK LINES:
+- Completely delete the straight/diagonal yellow and white scratch-like line segments currently floating in the background corners and edges. Nothing should look like drawn lines or falling meteors.
+
+2. TRUE GRAVITATIONAL LENSING OF BACKGROUND STARS (EINSTEIN ARCS):
+- Render a rich, deep-space starfield behind the black hole made of hundreds of faint and bright pinpoint stars (`·`, `.`, `+`, `*`) drifting very slowly across the background (or subtly shifting with parallax).
+- Apply real gravitational lens ray-deflection math to every star's rendered position:
+  - Let `b` be a star's true unlensed distance from the black hole's center, and `R_E` be the Einstein radius (just outside the accretion disk).
+  - Map each star's apparent screen radius using the Einstein lens equation: `r_apparent = 0.5 * (b + sqrt(b^2 + 4 * R_E^2))`.
+  - Tangential Stretching: Because gravitational lensing magnifies stars tangentially (perpendicular to the radius) while compressing them radially, render any star near `R_E` not as a single dot, but as a smooth, curved crescent arc of tiny ASCII characters (`·`, `:`, `-`, `~`) curving concentrically around the black hole's center. The closer a star passes to the Einstein radius, the longer and more curved its tangential arc stretches around the black hole—forming partial Einstein rings before snapping back into a pinpoint star once it passes by.
+  - Secondary Inner Image: For stars passing very close behind the black hole (`b < 0.8 * R_E`), also render their dimmer secondary lensed image (`r_inner = 0.5 * (b - sqrt(b^2 + 4 * R_E^2))`) curving tightly around the inner photon ring.
+
+3. SUBTLE SPACETIME HALO & CLEAN AESTHETIC:
+- Keep the outer black space clean, deep (`#040406`), and uncluttered—only sharp pinpoint stars in the far distance that smoothly stretch into curved concentric arcs as they approach the black hole's gravity well, matching the crisp, high-craft ASCII style of the accretion disk.
