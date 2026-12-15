@@ -292,12 +292,40 @@ a:focus-visible::after {
 .gargantua-canvas {
   display: block;
   width: 100vw;
-  height: 480px;
+  height: 628px;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
   margin-top: 6px;
-  margin-bottom: 24px;
-  background: #040404;
+  margin-bottom: 4px;
+  background: transparent;
+}
+
+@media (max-width: 1023px) {
+  .gargantua-canvas {
+    height: 528px;
+  }
+}
+
+@media (max-width: 639px) {
+  .gargantua-canvas {
+    height: 404px;
+  }
+}
+
+.ascii-horizon-divider {
+  font-size: 13px;
+  color: #8A8A86;
+  margin: 0 0 22px;
+}
+
+.ascii-horizon-tag {
+  color: #666664;
+  font-weight: 500;
+}
+
+.ascii-horizon-addr {
+  color: #007A33;
+  font-weight: 600;
 }
 
 /* ── HERO & HEADINGS ── */
@@ -375,9 +403,13 @@ a:focus-visible::after {
 }
 
 .hero-photo {
-  width: 152px;
-  height: 152px;
+  width: 192px;
+  height: 192px;
   object-fit: cover;
+  object-position: 46% 18%;
+  transform-origin: 46% 30%;
+  transform: scale(1.34);
+  clip-path: inset(7.61% 13.70% 17.76% 11.67%);
   display: block;
   flex-shrink: 0;
 }
