@@ -89,15 +89,18 @@
     }
 
     canvases.forEach((canvas) => {
-      const ctx = canvas.getContext('2d', { alpha: false });
+      const ctx = canvas.getContext('2d', { alpha: true });
       const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
       let cssW = 1200;
-      let cssH = 480;
+      let coreH = 480;
+      let transitionH = 148;
+      let cssH = coreH + transitionH;
       let cellW = 4.2;
       let cellH = 6.2;
       let cols = 285;
-      let rows = 77;
+      let coreRows = 77;
+      let rows = 101;
       let pxPerWorld = 200;
 
       // Offscreen sprite sheet + quarter-res dynamic phosphor heat-bloom canvas
@@ -105,6 +108,49 @@
       const atlasCtx = atlasCanvas.getContext('2d');
       const bloomCanvas = document.createElement('canvas');
       const bloomCtx = bloomCanvas.getContext('2d');
+
+      // Offscreen Bayer-style ASCII dither transition layers
+      const voidMaskCanvas = document.createElement('canvas');
+      const voidMaskCtx = voidMaskCanvas.getContext('2d');
+      const ditherStaticCanvas = document.createElement('canvas');
+      const ditherStaticCtx = ditherStaticCanvas.getContext('2d');
+
+      const BAYER_8 = [
+        [ 0, 32,  8, 40,  2, 34, 10, 42],
+        [48, 16, 56, 24, 50, 18, 58, 26],
+        [12, 44,  4, 36, 14, 46,  6, 38],
+        [60, 28, 52, 20, 62, 30, 54, 22],
+        [ 3, 35, 11, 43,  1, 33,  9, 41],
+        [51, 19, 59, 27, 49, 17, 57, 25],
+        [15, 47,  7, 39, 13, 45,  5, 37],
+        [63, 31, 55, 23, 61, 29, 53, 21]
+      ];
+
+      let dCellW = 6.6;
+      let dCellH = 10.0;
+      let dCols = 182;
+      let dRows = 63;
+
+      function hash1(n) {
+        let x = (n ^ 0x9e3779b9) >>> 0;
+        x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+        x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+        return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+      }
+
+      function noise1D(x, period, seed) {
+        const pos = x / period;
+        const i0 = Math.floor(pos);
+        const f = pos - i0;
+        const u = f * f * (3 - 2 * f);
+        const a = hash1(((i0 + seed * 131) ^ 0x517cc1b7) >>> 0) * 2 - 1;
+        const b = hash1(((i0 + 1 + seed * 131) ^ 0x517cc1b7) >>> 0) * 2 - 1;
+        return a + (b - a) * u;
+      }
+
+      function hash2(ix, iy) {
+        return hash1(((ix * 73856093) ^ (iy * 19349663)) >>> 0);
+      }
       let bloomW = 300;
       let bloomH = 120;
       let tileW = 9;
@@ -147,6 +193,8 @@
 
       let photonArr = new Float32Array(0);
       let dopplerArr = new Float32Array(0);
+      let thetaArr = new Float32Array(0);
+      let ringDistArr = new Float32Array(0);
 
       // Deterministic PRNG
       let sSeed = 4219;
@@ -231,7 +279,7 @@
         padCssY = padPx / DPR;
 
         bloomW = Math.max(80, Math.floor(cssW * 0.25));
-        bloomH = Math.max(40, Math.floor(cssH * 0.25));
+        bloomH = Math.max(40, Math.floor(coreH * 0.25));
         bloomCanvas.width = bloomW;
         bloomCanvas.height = bloomH;
 
@@ -353,7 +401,7 @@
                 } else if (hits === 1) {
                   out.r2 = rEq;
                   out.p2 = phiEq;
-                  out.e2 = envBase * 0.90;
+                  out.e2 = envBase * 1.04;
                   hits = 2;
                 }
               }
@@ -423,16 +471,16 @@
         const invR2 = 1.0 / Math.max(1.5, rDisk * rDisk);
 
         // Layer 1 (fastest): inner relativistic filaments + frame dragging
-        const s1 = phiDisk + 4.4 * logR + 2.15 / (u + 0.38);
-        const w1 = 2.85 * invR14 + 1.45 * invR2;
+        const s1 = phiDisk + 5.1 * logR + 2.45 / (u + 0.36);
+        const w1 = 4.40 * invR14 + 2.35 * invR2;
 
         // Layer 2 (medium): mid-disk Keplerian ribbons shearing smoothly under Layer 1
-        const s2 = phiDisk + 2.85 * logR + 1.15 / (u + 0.48);
-        const w2 = 1.52 * invR14 + 0.42 * invR2;
+        const s2 = phiDisk + 3.3 * logR + 1.35 / (u + 0.44);
+        const w2 = 2.45 * invR14 + 0.78 * invR2;
 
         // Layer 3 (slowest): broad outer trailing spiral arms
-        const s3 = phiDisk + 1.75 * logR;
-        const w3 = 0.78 * invR14;
+        const s3 = phiDisk + 1.95 * logR;
+        const w3 = 1.35 * invR14;
 
         const innerW = Math.exp(-u * 0.28);
         const lapse = clamp(1.0 - Rs / Math.max(Rs + 0.05, rDisk), 0.04, 1.0);
@@ -443,16 +491,16 @@
         const axList = [], ayList = [];
         const e1L = [], p1L = [], s1aL = [], w1aL = [], s2aL = [], w2aL = [], s3aL = [], w3aL = [], iwaL = [], lpaL = [];
         const e2L = [], p2L = [], s1bL = [], w1bL = [], s2bL = [], w2bL = [], s3bL = [], w3bL = [], iwbL = [], lpbL = [];
-        const phL = [], dpL = [];
+        const phL = [], dpL = [], thL = [], rdL = [];
 
         const cxGrid = (cols - 1) * 0.5;
-        const cyGrid = (rows - 1) * 0.5;
+        const cyGrid = (coreRows - 1) * 0.5;
         const res = { r1: 0, p1: 0, e1: 0, r2: 0, p2: 0, e2: 0, photon: 0, doppler: 1.0 };
 
-        for (let y = 0; y < rows; y++) {
+        for (let y = 0; y < coreRows; y++) {
           const ny = ((cyGrid - y) * cellH) / pxPerWorld;
-          // Only feather very top/bottom 5% of canvas vertically if extreme halo wisps reach ceiling
-          const yEdgeRatio = Math.abs(y - cyGrid) / (rows * 0.5);
+          // Only feather very top/bottom 5% of core banner vertically if extreme halo wisps reach ceiling
+          const yEdgeRatio = Math.abs(y - cyGrid) / (coreRows * 0.5);
           const edgeV = smoothStep(1.0, 0.90, yEdgeRatio);
           if (edgeV <= 0.004) continue;
 
@@ -478,6 +526,8 @@
 
               phL.push(res.photon * edgeV);
               dpL.push(res.doppler);
+              thL.push(Math.atan2(ny, nx));
+              rdL.push(Math.hypot(nx, ny));
             }
           }
         }
@@ -499,12 +549,150 @@
 
         photonArr = new Float32Array(phL);
         dopplerArr = new Float32Array(dpL);
+        thetaArr = new Float32Array(thL);
+        ringDistArr = new Float32Array(rdL);
+      }
+
+      function evalHorizonY(xPx) {
+        const ampScale = cssW < 640 ? 0.68 : 1.0;
+        const dxNorm = (xPx - cssW * 0.5) / Math.max(180, cssW * 0.30);
+        const centerCradle = 24 * ampScale * Math.exp(-dxNorm * dxNorm);
+        const wingLift = -22 * ampScale * (1.0 - Math.exp(-dxNorm * dxNorm * 0.55));
+        const ridge =
+          noise1D(xPx, 240, 11) * 24 * ampScale +
+          noise1D(xPx, 92, 29) * 16 * ampScale +
+          noise1D(xPx, 34, 47) * 9 * ampScale +
+          noise1D(xPx, 13, 83) * 4.5 * ampScale;
+        const baseY = coreH - 28 * ampScale;
+        return clamp(
+          baseY + centerCradle + wingLift + ridge,
+          coreH - 68 * ampScale,
+          coreH + 26 * ampScale
+        );
+      }
+
+      function evalBandDepth(xPx) {
+        const swell =
+          noise1D(xPx, 175, 61) * (transitionH * 0.17) +
+          noise1D(xPx, 52, 97) * (transitionH * 0.10);
+        return clamp(transitionH * 0.58 + swell, transitionH * 0.38, transitionH * 0.84);
+      }
+
+      function buildTransitionLayers() {
+        dCellW = cssW < 640 ? 5.8 : 6.6;
+        dCellH = cssW < 640 ? 8.8 : 10.0;
+        dCols = Math.ceil(cssW / dCellW);
+        dRows = Math.ceil(cssH / dCellH);
+
+        voidMaskCanvas.width = Math.floor(cssW * DPR);
+        voidMaskCanvas.height = Math.floor(cssH * DPR);
+        voidMaskCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        voidMaskCtx.clearRect(0, 0, cssW, cssH);
+
+        ditherStaticCanvas.width = Math.floor(cssW * DPR);
+        ditherStaticCanvas.height = Math.floor(cssH * DPR);
+        ditherStaticCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ditherStaticCtx.clearRect(0, 0, cssW, cssH);
+
+        const horizonByCol = new Float32Array(dCols);
+        let minHorizon = cssH;
+        for (let gx = 0; gx < dCols; gx++) {
+          const cx = (gx + 0.5) * dCellW;
+          const hy = evalHorizonY(cx);
+          horizonByCol[gx] = hy;
+          if (hy < minHorizon) minHorizon = hy;
+        }
+
+        const solidEndRow = Math.max(0, Math.floor((minHorizon - 30) / dCellH));
+        voidMaskCtx.fillStyle = '#000000';
+        if (solidEndRow > 0) {
+          const solidEndY = Math.round(solidEndRow * dCellH);
+          voidMaskCtx.fillRect(0, 0, cssW, solidEndY);
+        }
+
+        const fontSize = Math.max(7, Math.round(dCellH * 0.96));
+        ditherStaticCtx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+        ditherStaticCtx.textAlign = 'center';
+        ditherStaticCtx.textBaseline = 'middle';
+
+        for (let gy = solidEndRow; gy < dRows; gy++) {
+          const y0 = Math.round(gy * dCellH);
+          const y1 = Math.round((gy + 1) * dCellH);
+          const ch = Math.max(1, y1 - y0);
+          const cy = (y0 + y1) * 0.5;
+
+          for (let gx = 0; gx < dCols; gx++) {
+            const x0 = Math.round(gx * dCellW);
+            const x1 = Math.round((gx + 1) * dCellW);
+            const cw = Math.max(1, x1 - x0);
+            const cx = (x0 + x1) * 0.5;
+
+            const hy = horizonByCol[gx];
+            const bd = evalBandDepth(cx);
+            const u = (cy - hy) / bd;
+
+            if (u <= -0.18) {
+              voidMaskCtx.fillRect(x0, y0, cw, ch);
+              continue;
+            }
+            if (u > 1.06) continue;
+
+            const d = Math.pow(clamp(1.0 - smoothStep(-0.18, 1.02, u), 0, 1), 1.08);
+            const bayer = (BAYER_8[gy & 7][gx & 7] + 0.5) / 64.0;
+            const jitter = (hash2(gx, gy) - 0.5) * 0.06;
+            const eff = d + (bayer - 0.5) * 0.20 + jitter;
+
+            if (eff >= 0.88) {
+              voidMaskCtx.fillRect(x0, y0, cw, ch);
+            } else if (eff >= 0.68) {
+              // Negative-space perforation inside black void edge for seamless luminance continuity
+              voidMaskCtx.fillRect(x0, y0, cw, ch);
+              let invGlyph = '.';
+              let invAlpha = 0.68;
+              if (eff < 0.72) {
+                invGlyph = '*'; invAlpha = 0.88;
+              } else if (eff < 0.77) {
+                invGlyph = '+'; invAlpha = 0.82;
+              } else if (eff < 0.82) {
+                invGlyph = ':'; invAlpha = 0.76;
+              }
+              ditherStaticCtx.fillStyle = `rgba(245,244,240,${invAlpha})`;
+              ditherStaticCtx.fillText(invGlyph, cx, cy);
+            } else {
+              // Positive-space Bayer ASCII dithering (@ % # * + : . ) revealing #F5F4F0 paper underneath
+              const tEff = clamp(eff / 0.68, 0, 1);
+              let glyph = '';
+              let color = '#1A1A1A';
+              if (tEff > 0.84) {
+                glyph = '@'; color = '#0A0A0A';
+              } else if (tEff > 0.70) {
+                glyph = '%'; color = '#141414';
+              } else if (tEff > 0.56) {
+                glyph = '#'; color = '#1A1A1A';
+              } else if (tEff > 0.42) {
+                glyph = '*'; color = '#262624';
+              } else if (tEff > 0.28) {
+                glyph = '+'; color = '#383835';
+              } else if (tEff > 0.16) {
+                glyph = ':'; color = '#545450';
+              } else if (tEff > 0.05) {
+                glyph = '.'; color = '#787873';
+              }
+              if (glyph) {
+                ditherStaticCtx.fillStyle = color;
+                ditherStaticCtx.fillText(glyph, cx, cy);
+              }
+            }
+          }
+        }
       }
 
       function updateSize() {
         const rect = canvas.getBoundingClientRect();
         cssW = Math.max(300, Math.floor(rect.width || window.innerWidth || 1200));
-        cssH = cssW < 640 ? 300 : cssW < 1024 ? 400 : 480;
+        coreH = cssW < 640 ? 300 : cssW < 1024 ? 400 : 480;
+        transitionH = cssW < 640 ? 104 : cssW < 1024 ? 128 : 148;
+        cssH = coreH + transitionH;
 
         canvas.style.height = cssH + 'px';
         canvas.width = Math.floor(cssW * DPR);
@@ -514,12 +702,14 @@
         cellW = cssW < 640 ? 3.8 : 4.2;
         cellH = cssW < 640 ? 5.6 : 6.2;
         cols = Math.floor(cssW / cellW);
+        coreRows = Math.floor(coreH / cellH);
         rows = Math.floor(cssH / cellH);
 
-        pxPerWorld = Math.min((cols * cellW) / 4.35, (rows * cellH) / 2.25);
+        pxPerWorld = Math.min((cols * cellW) / 4.35, (coreRows * cellH) / 2.25);
 
         buildAtlas();
         buildGeometry();
+        buildTransitionLayers();
       }
 
       updateSize();
@@ -535,30 +725,34 @@
         const a3 = s3 - time * w3;
 
         // Layer 1: fast tight 3-arm relativistic inner spiral ribbons
-        const c1 = Math.cos(3.0 * a1 + 0.52 * Math.sin(2.0 * a1));
+        const c1 = Math.cos(3.0 * a1 + 0.62 * Math.sin(2.0 * a1));
         const b1 = 0.5 + 0.5 * c1;
-        const ridge1 = b1 * b1 * (0.4 + 0.6 * b1);
+        const ridge1 = b1 * b1 * (0.35 + 0.65 * b1);
 
         // Layer 2: mid-speed 2-arm + harmonic Keplerian streams shearing smoothly against Layer 1
-        const c2 = Math.cos(2.0 * a2 + 0.55 * Math.sin(3.0 * a2 + 0.45 * c1));
+        const c2 = Math.cos(2.0 * a2 + 0.65 * Math.sin(3.0 * a2 + 0.55 * c1));
         const b2 = 0.5 + 0.5 * c2;
-        const band2 = b2 * (0.55 + 0.45 * b2);
+        const band2 = b2 * (0.48 + 0.52 * b2);
 
-        // Layer 3: slower broad outer billowing trailing spiral plume
-        const c3 = Math.cos(a3 + 0.48 * Math.sin(2.0 * a3));
+        // Layer 3: broad outer billowing trailing spiral plume
+        const c3 = Math.cos(a3 + 0.55 * Math.sin(2.0 * a3));
         const band3 = 0.5 + 0.5 * c3;
 
+        // Traveling high-frequency plasma ripples orbiting fast near the photon sphere
+        const ripple = Math.pow(0.5 + 0.5 * Math.cos(4.0 * a1 - time * 1.45), 2.0);
+
         // Differential overtaking highlight where inner fast ribbon crosses mid Keplerian stream
-        const shearCrest = ridge1 * band2 * 0.38;
+        const shearCrest = ridge1 * band2 * 0.48;
 
         const val =
-          0.09 +
-          ridge1 * (0.24 + 0.38 * innerW) +
-          band2 * 0.38 +
-          band3 * (0.16 + 0.16 * (1.0 - innerW)) +
+          0.05 +
+          ridge1 * (0.28 + 0.44 * innerW) +
+          band2 * 0.40 +
+          band3 * (0.14 + 0.16 * (1.0 - innerW)) +
+          ripple * (0.12 + 0.16 * innerW) +
           shearCrest * (0.45 + 0.55 * lapse);
 
-        return val > 1.42 ? 1.42 : val;
+        return val > 1.52 ? 1.52 : val;
       }
 
       // Compute instantaneous radius on a circularizing decaying ellipse
@@ -601,16 +795,20 @@
       let t = 0;
 
       function renderFrame() {
+        ctx.clearRect(0, 0, cssW, cssH);
+        const voidFillH = Math.min(cssH, coreH + 46);
         ctx.fillStyle = '#040404';
-        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.fillRect(0, 0, cssW, voidFillH);
 
         const cxPx = cssW * 0.5;
-        const cyPx = cssH * 0.5;
+        const cyPx = coreH * 0.5;
         const RhPx = (bCrit / fovScale) * pxPerWorld;
-        // Ambient fiery orange-gold halo & disk phosphor glow base
-        const bloomR = Math.min(cssH * 0.48, RhPx * 2.48);
+        // Ambient fiery orange-gold halo & disk phosphor glow base with subtle orbital drift
+        const bloomR = Math.min(coreH * 0.48, RhPx * 2.48);
+        const swirlX = Math.cos(t * 0.85) * RhPx * 0.055;
+        const swirlY = Math.sin(t * 0.85) * RhPx * 0.032;
         const haloBloom = ctx.createRadialGradient(
-          cxPx - RhPx * 0.34, cyPx + RhPx * 0.03, RhPx * 0.84,
+          cxPx - RhPx * 0.34 + swirlX, cyPx + RhPx * 0.03 + swirlY, RhPx * 0.84,
           cxPx, cyPx, bloomR
         );
         haloBloom.addColorStop(0.0, 'rgba(255, 195, 50, 0.0)');
@@ -619,9 +817,9 @@
         haloBloom.addColorStop(0.75, 'rgba(165, 42, 0, 0.05)');
         haloBloom.addColorStop(1.0, 'rgba(4, 4, 4, 0.0)');
         ctx.fillStyle = haloBloom;
-        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.fillRect(0, 0, cssW, coreH);
 
-        const flareR = Math.min(cssH * 0.44, RhPx * 1.55);
+        const flareR = Math.min(coreH * 0.44, RhPx * 1.55);
         const dopplerFlare = ctx.createRadialGradient(
           cxPx - RhPx * 0.92, cyPx + RhPx * 0.04, RhPx * 0.08,
           cxPx - RhPx * 0.72, cyPx + RhPx * 0.04, flareR
@@ -630,7 +828,7 @@
         dopplerFlare.addColorStop(0.45, 'rgba(255, 110, 0, 0.11)');
         dopplerFlare.addColorStop(1.0, 'rgba(4, 4, 4, 0.0)');
         ctx.fillStyle = dopplerFlare;
-        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.fillRect(0, 0, cssW, coreH);
 
         ctx.save();
         ctx.translate(cxPx - RhPx * 0.18, cyPx + RhPx * 0.08);
@@ -645,14 +843,14 @@
 
         bloomCtx.clearRect(0, 0, bloomW, bloomH);
         const bwScale = bloomW / cssW;
-        const bhScale = bloomH / cssH;
+        const bhScale = bloomH / coreH;
         const bwCell = Math.max(1.5, cellW * bwScale * 1.35);
         const bhCell = Math.max(1.5, cellH * bhScale * 1.35);
 
         const offsetX = (cssW - cols * cellW) * 0.5;
-        const offsetY = (cssH - rows * cellH) * 0.5;
+        const offsetY = (coreH - coreRows * cellH) * 0.5;
         const cxGrid = (cols - 1) * 0.5;
-        const cyGrid = (rows - 1) * 0.5;
+        const cyGrid = (coreRows - 1) * 0.5;
         const starRh = bCrit / fovScale;
 
         // 1. 165 distant background stars (lensed cleanly outside shadow, soft blue/white tones)
@@ -665,8 +863,8 @@
           const yNorm = st.y * deflect;
           const sx = Math.round((xNorm * pxPerWorld) / cellW + cxGrid);
           const sy = Math.round(cyGrid - (yNorm * pxPerWorld) / cellH);
-          if (sx >= 1 && sx < cols - 1 && sy >= 1 && sy < rows - 1) {
-            const yEdge = smoothStep(1.0, 0.88, Math.abs(sy - cyGrid) / (rows * 0.5));
+          if (sx >= 1 && sx < cols - 1 && sy >= 1 && sy < coreRows - 1) {
+            const yEdge = smoothStep(1.0, 0.88, Math.abs(sy - cyGrid) / (coreRows * 0.5));
             const tw = (0.78 + 0.22 * Math.sin(t * 0.75 + st.phase)) * st.bright * yEdge;
             if (tw > 0.18) {
               const cIdx = tw > 0.74 ? 6 : tw > 0.48 ? 2 : 1; // '*', ':', '.'
@@ -694,12 +892,19 @@
           const e2 = h2Env[i];
           if (e2 > 0.004) {
             const val2 = e2 * evalStreamlines(h2S1[i], h2W1[i], h2S2[i], h2W2[i], h2S3[i], h2W3[i], h2InnerWeight[i], h2Lapse[i], t);
-            intensity = val2 > intensity ? val2 : intensity + val2 * 0.24;
+            intensity = val2 > intensity ? val2 + intensity * 0.18 : intensity + val2 * 0.34;
           }
 
           const pGlow = photonArr[i];
           if (pGlow > 0.006) {
-            intensity = pGlow > intensity ? pGlow : intensity + pGlow * 0.34;
+            const th = thetaArr[i];
+            const rDist = ringDistArr[i];
+            const waveA = 0.5 + 0.5 * Math.cos(3.0 * th - t * 3.1 + rDist * 8.5);
+            const waveB = 0.5 + 0.5 * Math.cos(5.0 * th - t * 4.6 - Math.sin(2.0 * th - t * 1.8) * 1.1);
+            const flowMix = waveA * 0.58 + waveB * 0.42;
+            const ringScale = pGlow >= 0.65 ? (0.85 + 0.22 * flowMix) : (0.58 + 0.56 * flowMix);
+            const pDyn = pGlow * ringScale;
+            intensity = pDyn > intensity ? pDyn + intensity * 0.28 : intensity + pDyn * 0.46;
           }
 
           if (intensity <= 0.022) continue;
@@ -738,7 +943,7 @@
         ctx.shadowColor = 'rgba(255, 110, 0, 0.6)';
         ctx.shadowBlur = 18;
         ctx.globalAlpha = 0.48;
-        ctx.drawImage(bloomCanvas, 0, 0, cssW, cssH);
+        ctx.drawImage(bloomCanvas, 0, 0, cssW, coreH);
         ctx.restore();
 
         // 3. Spaghettified stars, star clusters & cosmic debris under gravitational time dilation
@@ -807,9 +1012,9 @@
 
             // Conceal segments submerged behind the shadow capture cone
             if (pt.pz3 < 0.15 && pt.b < starRh * 0.94 && rInstS < 1.72 * Rs) continue;
-            if (pt.col < 1 || pt.col >= cols - 1 || pt.row < 1 || pt.row >= rows - 1) continue;
+            if (pt.col < 1 || pt.col >= cols - 1 || pt.row < 1 || pt.row >= coreRows - 1) continue;
 
-            const yEdge = smoothStep(1.0, 0.88, Math.abs(pt.row - cyGrid) / (rows * 0.5));
+            const yEdge = smoothStep(1.0, 0.88, Math.abs(pt.row - cyGrid) / (coreRows * 0.5));
             const tailFalloff = (trailCells - k) / trailCells;
             const lum = m.lum * lifeAlpha * tailFalloff * yEdge;
             if (lum < 0.05) continue;
@@ -831,6 +1036,13 @@
             );
           }
         }
+
+        // 4. Carve organic jagged Bayer-dithered void horizon & lay down ASCII dithering (@ % # * + : . )
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(voidMaskCanvas, 0, 0, cssW, cssH);
+        ctx.restore();
+        ctx.drawImage(ditherStaticCanvas, 0, 0, cssW, cssH);
 
         t += dtSim;
         if (!reducedMotion) requestAnimationFrame(renderFrame);
@@ -856,6 +1068,15 @@
       nav.insertBefore(topRule, nav.firstChild);
       nav.appendChild(botRule);
     }
+
+    document.querySelectorAll('canvas.gargantua-canvas').forEach((c) => {
+      if (c.dataset.horizonDivided) return;
+      c.dataset.horizonDivided = '1';
+      const divider = document.createElement('div');
+      divider.className = 'ascii-rule ascii-horizon-divider';
+      divider.setAttribute('aria-hidden', 'true');
+      c.parentNode.insertBefore(divider, c.nextSibling);
+    });
 
     let secIdx = 1;
     const headings = document.querySelectorAll('.resume-section-title, .home-section-title, .about-gallery-label');
@@ -945,6 +1166,18 @@
         const lbl = `──[ PRJ_${el.dataset.index} ]`;
         const fill = '─'.repeat(Math.max(2, cardCols - lbl.length - 2));
         el.textContent = `┌${lbl}${fill}┐`;
+      });
+
+      document.querySelectorAll('.ascii-horizon-divider').forEach((el) => {
+        const divCols = measureCols(el, 124);
+        const lblText = '[ EVENT_HORIZON_EXIT // 0x00 ]';
+        const lead = divCols >= lblText.length + 8 ? '└──' : '──';
+        const trailChar = divCols >= lblText.length + 8 ? '┘' : '';
+        const rem = Math.max(2, divCols - lead.length - lblText.length - trailChar.length);
+        el.innerHTML =
+          `<span class="ascii-dim">${lead}</span>` +
+          `<span class="ascii-horizon-tag">[ EVENT_HORIZON_EXIT // <span class="ascii-horizon-addr">0x00</span> ]</span>` +
+          `<span class="ascii-dim">${'─'.repeat(rem)}${trailChar}</span>`;
       });
 
       document.querySelectorAll('.resume-section-title, .home-section-title, .about-gallery-label').forEach((h) => {
